@@ -1,111 +1,305 @@
+/* ============================================
+   番茄钟 — Apple Style 设计系统
+   ============================================ */
+
+/* ---- CSS 变量（浅色模式） ---- */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --accent: #e74c3c;
+  --accent-soft: rgba(231, 76, 60, 0.12);
+  --accent-glow: rgba(231, 76, 60, 0.3);
+  --bg: #f5f5f7;
+  --surface: rgba(255, 255, 255, 0.72);
+  --text-primary: #1d1d1f;
+  --text-secondary: #86868b;
+  --track: rgba(0, 0, 0, 0.06);
+  --border: rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.12);
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+    'Inter', 'Helvetica Neue', sans-serif;
+  font-size: 16px;
+  color: var(--text-primary);
   background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  user-select: none;
 }
 
+/* ---- 深色模式 ---- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --accent: #ff6b6b;
+    --accent-soft: rgba(255, 107, 107, 0.15);
+    --accent-glow: rgba(255, 107, 107, 0.35);
+    --bg: #1c1c1e;
+    --surface: rgba(44, 44, 46, 0.75);
+    --text-primary: #f5f5f7;
+    --text-secondary: #98989d;
+    --track: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.1);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+/* ---- 基础重置 ---- */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 桌面端毛玻璃底层 */
+  background: transparent;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
+/* ---- 主容器（毛玻璃卡片） ---- */
+.app-container {
+  width: 800px;
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 48px 40px;
+  /* 毛玻璃效果 */
+  background: var(--surface);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ---- 环形进度条区域 ---- */
+.ring-container {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* 弹性缓动 — 模仿 iOS 丝滑感 */
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 10;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  /* 弹性缓动 */
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+              stroke 0.3s ease;
+}
+
+/* 完成状态发光 */
+.ring-progress.completed {
+  filter: drop-shadow(0 0 12px var(--accent-glow));
+}
+
+/* ---- 计时器数字显示 ---- */
+.timer-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 1;
+}
+
+.timer-time {
+  font-family: 'SF Mono', 'Menlo', 'Cascadia Code', monospace;
+  font-size: 64px;
   font-weight: 500;
-  color: var(--text-h);
+  letter-spacing: -1px;
+  color: var(--text-primary);
+  line-height: 1;
+  /* 数字切换时的微过渡 */
+  transition: color 0.3s ease;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+.timer-time.completed {
+  color: var(--accent);
+  animation: pulse 1.5s ease-in-out infinite;
 }
-h2 {
+
+.timer-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+/* ---- 模式切换按钮组 ---- */
+.mode-selector {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  background: var(--track);
+  border-radius: 10px;
+}
+
+.mode-btn {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+  outline: none;
+}
+
+.mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.mode-btn.active {
+  color: var(--text-primary);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---- 控制按钮 ---- */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 主操作按钮（开始/暂停） */
+.btn-primary {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: #fff;
   font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 16px var(--accent-glow);
+  outline: none;
+  position: relative;
+}
+
+.btn-primary:hover {
+  transform: scale(1.06);
+  box-shadow: 0 6px 24px var(--accent-glow);
+}
+
+.btn-primary:active {
+  transform: scale(0.94);
+  box-shadow: 0 2px 8px var(--accent-glow);
+  transition: all 0.1s ease;
+}
+
+/* 开始/暂停图标 */
+.btn-primary .icon-play {
+  margin-left: 3px; /* 视觉居中补偿 */
+}
+
+/* 重置按钮 */
+.btn-reset {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+
+.btn-reset:hover {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+  transform: scale(1.06);
+}
+
+.btn-reset:active {
+  transform: scale(0.92);
+  transition: all 0.1s ease;
+}
+
+/* ---- 动画 ---- */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
   }
 }
-p {
-  margin: 0;
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.fade-in {
+  animation: fadeIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* ---- 响应式（小屏幕适配） ---- */
+@media (max-width: 840px) {
+  .app-container {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    padding: 32px 24px;
+    gap: 24px;
+  }
+
+  .ring-container {
+    width: 240px;
+    height: 240px;
+  }
+
+  .timer-time {
+    font-size: 48px;
+  }
 }

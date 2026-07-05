@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@anthropic-ai/claude-code": "^2.1.201",
     "@tailwindcss/vite": "^4.3.2",
     "@tauri-apps/api": "^2.11.1",
     "react": "^19.2.7",
@@ -25,5 +26,8 @@
     "oxlint": "^1.71.0",
     "typescript": "~6.0.2",
     "vite": "^8.1.1"
+  },
+  "allowScripts": {
+    "@anthropic-ai/claude-code@2.1.201": true
   }
 }

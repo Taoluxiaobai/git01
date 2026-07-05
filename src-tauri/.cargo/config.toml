@@ -1,0 +1,9 @@
+# Rust 编译配置 — 使用 GNU 工具链
+# 需要安装 MinGW-w64 并将 bin 目录加入 PATH：
+#   推荐：https://github.com/brechtsanders/winlibs_mingw/releases
+#   选择 x86_64-posix-seh-ucrt 版本，解压后设置 PATH
+
+[target.x86_64-pc-windows-gnu]
+# GNU 工具链会自动查找 gcc，只需确保 MinGW bin 在 PATH 中即可
+# 如需手动指定链接器路径，取消下面注释：
+# linker = "C:\\mingw64\\mingw64\\bin\\gcc.exe"

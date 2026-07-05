@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Rust / Tauri
+src-tauri/target/
+
+# Claude Code local settings
+.claude/settings.local.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
